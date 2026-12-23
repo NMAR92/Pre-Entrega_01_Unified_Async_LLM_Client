@@ -91,4 +91,4 @@ asyncio.run(run())
 
 ## Notas
 
-- `temperature` es opcional (`None` por defecto y no se envía): algunos modelos nuevos de OpenAI solo aceptan el valor por defecto y la API actual de Anthropic ya no acepta ese parámetro.
+- `temperature` es opcional a propósito (`None` por defecto y no se envía). Hacerla obligatoria rompería proveedores reales: algunos modelos nuevos de OpenAI solo aceptan el valor por defecto y la API actual de Anthropic rechaza ese parámetro. Cuando se informa, siempre se valida entre 0 y 2 (`ModelConfig` lanza `ValidationError` fuera de ese rango).

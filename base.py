@@ -24,10 +24,11 @@ class BaseLLMClient(ABC):
         """Devuelve la respuesta completa. Nunca lanza errores del proveedor."""
 
     @abstractmethod
-    def stream(
+    async def stream(
         self, messages: list[ChatMessage], config: ModelConfig
     ) -> AsyncIterator[str]:
         """Generador asíncrono de tokens. Ante un error emite un último mensaje controlado."""
+        yield ""
 
     def describe_error(self, exc: Exception) -> str:
         """Traduce una excepción del SDK a un mensaje controlado."""
@@ -40,6 +41,12 @@ class BaseLLMClient(ABC):
             return "La solicitud tardó demasiado (timeout)."
         if isinstance(exc, sdk.APIConnectionError):
             return "Error de red: no se pudo conectar con el proveedor."
+        if isinstance(exc, sdk.NotFoundError):
+            model = getattr(self, "model", "?")
+            return (
+                f"El modelo '{model}' no existe o tu cuenta no tiene acceso. "
+                f"Revisá {self.provider.upper()}_MODEL en tu .env."
+            )
         if isinstance(exc, sdk.APIStatusError):
             return f"El proveedor respondió con error HTTP {exc.status_code}."
         return f"Error inesperado ({type(exc).__name__}): {exc}"

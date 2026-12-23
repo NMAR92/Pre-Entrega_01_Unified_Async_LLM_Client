@@ -2,3 +2,4 @@ openai
 anthropic
 pydantic
 python-dotenv
+pytest
